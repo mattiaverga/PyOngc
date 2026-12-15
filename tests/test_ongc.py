@@ -2,19 +2,19 @@
 #
 # SPDX-License-Identifier: MIT
 
+import json
 from unittest import mock
+
+import numpy as np
 import pytest
 
-import json
-import numpy as np
-
-from pyongc import ongc, exceptions
-from pyongc.ongc import (
-    _distance as distance, _limiting_coords as limiting_coords,
-    _str_to_coords as str_to_coords)
+from pyongc import exceptions, ongc
+from pyongc.ongc import _distance as distance
+from pyongc.ongc import _limiting_coords as limiting_coords
+from pyongc.ongc import _str_to_coords as str_to_coords
 
 
-class TestDsoClass():
+class TestDsoClass:
     """Test that Dso objects are created in the right way and that data
     is retrieved correctly.
     """
@@ -366,7 +366,7 @@ class TestDsoClass():
         assert obj.xephemFormat() == expected
 
 
-class TestDsoMethods():
+class TestDsoMethods:
     """Test functions about DS Objects."""
     def test_distance(self):
         """Test distance calculation."""
@@ -709,7 +709,7 @@ class TestDsoMethods():
     def test_nearby(self):
         """Test that searching neighbors by coords works properly."""
         obj = ongc.Dso('NGC521')
-        objCoords = ' '.join([obj.ra, obj.dec])
+        objCoords = f'{obj.ra} {obj.dec}'
 
         neighbors = ongc.getNeighbors(obj, 15)
         nearby_objects = ongc.nearby(objCoords, separation=15)
@@ -724,7 +724,7 @@ class TestDsoMethods():
     def test_nearby_with_filter(self):
         """Test that neighbors are correctly filtered."""
         obj = ongc.Dso('NGC521')
-        objCoords = ' '.join([obj.ra, obj.dec])
+        objCoords = f'{obj.ra} {obj.dec}'
 
         neighbors = ongc.getNeighbors('NGC521', 15, catalog='IC')
         nearby_objects = ongc.nearby(objCoords, separation=15, catalog='IC')
@@ -858,7 +858,7 @@ class TestDsoMethods():
         assert obj_details == expected
 
 
-class TestDatabaseIntegrity():
+class TestDatabaseIntegrity:
     """Check data integrity."""
     def test_data_integrity(self):
         allObjects = ongc.listObjects()

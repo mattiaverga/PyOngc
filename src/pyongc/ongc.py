@@ -15,15 +15,18 @@ Methods provided:
     * nearby: Search for objects around given coordinates and range.
     * printDetails: Prints a detailed description of the object in a formatted output.
 """
+from __future__ import annotations
 
-from functools import cached_property
-from typing import Generator, List, Tuple, Optional, Union
 import json
-import numpy as np
 import re
 import sqlite3
+from collections.abc import Generator
+from functools import cached_property
 
-from pyongc import __version__ as version, DBDATE, DBPATH
+import numpy as np
+
+from pyongc import DBDATE, DBPATH
+from pyongc import __version__ as version
 from pyongc.exceptions import InvalidCoordinates, ObjectNotFound, UnknownIdentifier
 
 PATTERNS = {'NGC|IC': r'^((?:NGC|IC)\s?)(\d{1,4})\s?((NED)(\d{1,2})|[A-Z]{1,2})?$',
@@ -44,7 +47,7 @@ PATTERNS = {'NGC|IC': r'^((?:NGC|IC)\s?)(\d{1,4})\s?((NED)(\d{1,2})|[A-Z]{1,2})?
             }
 
 
-class Dso(object):
+class Dso:
     """Describes a Deep Sky Object from ONGC database.
 
     Each object of this class has the following read only properties:
@@ -169,8 +172,7 @@ class Dso(object):
         return f'{self._name}, {self._type} in {self._const}'
 
     @cached_property
-    def cstar_data(self) -> Optional[Tuple[Optional[List[str]], Optional[float],
-                                           Optional[float], Optional[float]]]:
+    def cstar_data(self) -> tuple[list[str] | None, float | None, float | None, float | None] | None:
         """Data about central star of planetary nebulaes.
 
         If the DSO object is a Planetary Nebulae, this method will return a tuple with
@@ -218,7 +220,7 @@ class Dso(object):
         return self._const
 
     @cached_property
-    def coords(self) -> Optional[np.ndarray]:
+    def coords(self) -> np.ndarray | None:
         """Returns object coordinates in HMS and DMS as numpy array or None.
 
                 >>> from pyongc.ongc import Dso
@@ -275,7 +277,7 @@ class Dso(object):
             return 'N/A'
 
     @cached_property
-    def dimensions(self) -> Tuple[Optional[float], Optional[float], Optional[int]]:
+    def dimensions(self) -> tuple[float | None, float | None, int | None]:
         """Object axes dimensions and position angle.
 
         Where a value is not available a None type is returned.
@@ -322,8 +324,8 @@ class Dso(object):
         return self._id
 
     @cached_property
-    def identifiers(self) -> Tuple[Optional[str], Optional[List[str]], Optional[List[str]],
-                                   Optional[List[str]], Optional[List[str]]]:
+    def identifiers(self) -> tuple[str | None, list[str] | None, list[str] | None,
+                                   list[str] | None, list[str] | None]:
         """All the alternative identifiers of the object.
 
         The tuple returned by this method will list all the alternative identifiers
@@ -355,13 +357,13 @@ class Dso(object):
             ngc = None
         else:
             ngc = list(map(str.strip, self._ngc.split(",")))
-            ngc = list(map(lambda number: f'NGC{number}', ngc))
+            ngc = [f'NGC{number}' for number in ngc]
 
         if self._ic == "":
             ic = None
         else:
             ic = list(map(str.strip, self._ic.split(",")))
-            ic = list(map(lambda number: f'IC{number}', ic))
+            ic = [f'IC{number}' for number in ic]
 
         if self._commonnames == "":
             commonNames = None
@@ -376,8 +378,8 @@ class Dso(object):
         return messier, ngc, ic, commonNames, other
 
     @cached_property
-    def magnitudes(self) -> Tuple[Optional[float], Optional[float], Optional[float],
-                                  Optional[float], Optional[float]]:
+    def magnitudes(self) -> tuple[float | None, float | None, float | None,
+                                  float | None, float | None]:
         """Returns object magnitudes.
 
         Where a value is not available a None type is returned
@@ -410,7 +412,7 @@ class Dso(object):
         return self._name
 
     @cached_property
-    def notes(self) -> Tuple[str, str]:
+    def notes(self) -> tuple[str, str]:
         """Returns notes from NED and from ONGC.
 
                 >>> from pyongc.ongc import Dso
@@ -443,7 +445,7 @@ class Dso(object):
         return bool(self._notngc)
 
     @cached_property
-    def parallax(self) -> Optional[float]:
+    def parallax(self) -> float | None:
         """Object's parallax.
 
                 >>> from pyongc.ongc import Dso
@@ -458,7 +460,7 @@ class Dso(object):
         return self._parallax
 
     @cached_property
-    def pm_dec(self) -> Optional[float]:
+    def pm_dec(self) -> float | None:
         """Proper apparent motion in Dec, expressed in milliarcseconds/year.
 
                 >>> from pyongc.ongc import Dso
@@ -473,7 +475,7 @@ class Dso(object):
         return self._pmdec
 
     @cached_property
-    def pm_ra(self) -> Optional[float]:
+    def pm_ra(self) -> float | None:
         """Proper apparent motion in RA, expressed in milliarcseconds/year.
 
                 >>> from pyongc.ongc import Dso
@@ -513,7 +515,7 @@ class Dso(object):
             return 'N/A'
 
     @cached_property
-    def rad_coords(self) -> Optional[np.ndarray]:
+    def rad_coords(self) -> np.ndarray | None:
         """Returns object coordinates in radians as numpy array or None.
 
                 >>> from pyongc.ongc import Dso
@@ -532,7 +534,7 @@ class Dso(object):
         return np.array([self._ra, self._dec, ])
 
     @cached_property
-    def radvel(self) -> Optional[float]:
+    def radvel(self) -> float | None:
         """Object's radial velocity.
 
                 >>> from pyongc.ongc import Dso
@@ -547,7 +549,7 @@ class Dso(object):
         return self._radvel
 
     @cached_property
-    def redshift(self) -> Optional[float]:
+    def redshift(self) -> float | None:
         """Object's redshift value.
 
                 >>> from pyongc.ongc import Dso
@@ -562,7 +564,7 @@ class Dso(object):
         return self._redshift
 
     @cached_property
-    def surface_brightness(self) -> Optional[float]:
+    def surface_brightness(self) -> float | None:
         """The surface brightness value of a galaxy.
 
                 >>> from pyongc.ongc import Dso
@@ -748,7 +750,7 @@ class DsoEncoder(json.JSONEncoder):
             return super().default(obj)
 
 
-def _distance(coords1: np.ndarray, coords2: np.ndarray) -> Tuple[float, float, float]:
+def _distance(coords1: np.ndarray, coords2: np.ndarray) -> tuple[float, float, float]:
     """Calculate distance between two points in the sky.
 
     With p1 = '01:00:00 +15:30:00' and p2 = '01:30:00 +10:30:00':
@@ -841,11 +843,9 @@ def _limiting_coords(coords: np.ndarray, radius: int) -> str:
         params = f' AND (ra BETWEEN {ra_lower_limit} AND {ra_upper_limit})'
 
     dec_lower_limit = rad_coords[1] - radius_rad
-    if dec_lower_limit < -1/2 * np.pi:
-        dec_lower_limit = -1/2 * np.pi
+    dec_lower_limit = max(dec_lower_limit, -1/2 * np.pi)
     dec_upper_limit = rad_coords[1] + radius_rad
-    if dec_upper_limit > 1/2 * np.pi:
-        dec_upper_limit = 1/2 * np.pi
+    dec_upper_limit = min(dec_upper_limit, 1/2 * np.pi)
 
     params += f' AND (dec BETWEEN {dec_lower_limit} AND {dec_upper_limit})'
     return params
@@ -885,8 +885,6 @@ def _queryFetchOne(cols: str, tables: str, params: str) -> tuple:
                        f'WHERE {params}'
                        )
         objectData = cursor.fetchone()
-    except Exception as err:  # pragma: no cover
-        raise err
     finally:
         db.close()
 
@@ -932,13 +930,11 @@ def _queryFetchMany(cols: str, tables: str, params: str,
             if objectList == []:
                 break
             yield objectList[0]
-    except Exception as err:  # pragma: no cover
-        raise err
     finally:
         db.close()
 
 
-def _recognize_name(text: str) -> Tuple[str, str]:
+def _recognize_name(text: str) -> tuple[str, str]:
     """Recognize catalog and object id.
 
             >>> from pyongc.ongc import _recognize_name
@@ -1027,7 +1023,7 @@ def _str_to_coords(text: str) -> np.ndarray:
         raise InvalidCoordinates(f'This text cannot be recognized as coordinates: {text}')
 
 
-def get(name: str) -> Optional[Dso]:
+def get(name: str) -> Dso | None:
     """Search and return an object from the database.
 
     If an object name isn't recognized, it will return None.
@@ -1046,8 +1042,8 @@ def get(name: str) -> Optional[Dso]:
     return obj
 
 
-def getNeighbors(obj: Union[Dso, str], separation: Union[int, float],
-                 catalog: str = "all") -> List[Tuple[Dso, float]]:
+def getNeighbors(obj: Dso | str, separation: float,
+                 catalog: str = "all") -> list[tuple[Dso, float]]:
     """Find all neighbors of an object within a user selected range.
 
     It requires an object as the starting point of the search (either a string containing
@@ -1113,8 +1109,8 @@ def getNeighbors(obj: Union[Dso, str], separation: Union[int, float],
     return sorted(neighbors, key=lambda neighbor: neighbor[1])
 
 
-def getSeparation(obj1: Union[Dso, str], obj2: Union[Dso, str],
-                  style: str = "raw") -> Union[Tuple[float, float, float], str]:
+def getSeparation(obj1: Dso | str, obj2: Dso | str,
+                  style: str = "raw") -> tuple[float, float, float] | str:
     """Finds the apparent angular separation between two objects.
 
     This function will compute the apparent angular separation between two objects,
@@ -1182,7 +1178,7 @@ np.float64(-0.02972222222221896))
         return separation
 
 
-def listObjects(**kwargs) -> List[Dso]:
+def listObjects(**kwargs) -> list[Dso]:
     """Query the database for DSObjects with specific parameters.
 
     This function returns a list of all DSObjects that match user defined parameters.
@@ -1331,7 +1327,7 @@ def listObjects(**kwargs) -> List[Dso]:
 
 
 def nearby(coords_string: str, separation: float = 60,
-           catalog: str = "all") -> List[Tuple[Dso, float]]:
+           catalog: str = "all") -> list[tuple[Dso, float]]:
     """Search for objects around given coordinates.
 
     Returns all objects around a point expressed by the coords parameter and within a search
@@ -1395,7 +1391,7 @@ def nearby(coords_string: str, separation: float = 60,
     return sorted(neighbors, key=lambda neighbor: neighbor[1])
 
 
-def printDetails(dso: Union[Dso, str]) -> str:
+def printDetails(dso: Dso | str) -> str:
     """Prints a detailed description of the object in a formatted output.
 
     This function returns a string with all the available details of the object,
@@ -1463,7 +1459,7 @@ def printDetails(dso: Union[Dso, str]) -> str:
         text_returned += f'|    {" ".join(line):73}|\n'
         return text_returned
 
-    def _add_units(value: Union[int, float, None], unit: str = '') -> str:
+    def _add_units(value: float | None, unit: str = '') -> str:
         """Returns a string with value + unit or N/A.
 
         Args:
@@ -1483,7 +1479,7 @@ def printDetails(dso: Union[Dso, str]) -> str:
     separator = (f'+{"-" * 77}+\n')
     obj_string = separator
     obj_string += ('| '
-                   f'Id: {str(dso.id):10}'
+                   f'Id: {dso.id!s:10}'
                    f'Name: {dso.name:18}'
                    f'Type: {objType:32}'
                    '|\n'
@@ -1555,7 +1551,7 @@ def printDetails(dso: Union[Dso, str]) -> str:
 
     if objType == "Galaxy":
         obj_string += ('| '
-                       f'Surface brightness: {str(dso.surface_brightness):10}'
+                       f'Surface brightness: {dso.surface_brightness!s:10}'
                        f'Hubble classification: {dso.hubble:23}'
                        '|\n'
                        )
@@ -1592,7 +1588,7 @@ def printDetails(dso: Union[Dso, str]) -> str:
     return obj_string
 
 
-def stats() -> Tuple[str, str, int, tuple]:
+def stats() -> tuple[str, str, int, tuple]:
     try:
         db = sqlite3.connect(f'file:{DBPATH}?mode=ro', uri=True)
     except sqlite3.Error:
@@ -1605,8 +1601,6 @@ def stats() -> Tuple[str, str, int, tuple]:
                        'FROM objects JOIN objTypes ON objects.type = objTypes.type '
                        'GROUP BY objects.type')
         typesStats = cursor.fetchall()
-    except Exception as err:  # pragma: no cover
-        raise err
     finally:
         db.close()
 

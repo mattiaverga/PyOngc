@@ -10,10 +10,11 @@ Methods provided:
     * galaxies: Returns data for all galaxies in the database.
     * nebulae: Returns data for nebulae.
 """
+from __future__ import annotations
 
-from typing import Optional
-import pandas as pd
 import sqlite3
+
+import pandas as pd
 
 from pyongc import DBPATH
 
@@ -32,8 +33,6 @@ def _get_from_db(query: str) -> pd.core.frame.DataFrame:
     try:
         df = pd.read_sql_query(query, conn, dtype={"notngc": bool})
         return df
-    except Exception as err:  # pragma: no cover
-        raise err
     finally:
         conn.close()
 
@@ -49,7 +48,7 @@ def all() -> pd.core.frame.DataFrame:
 
 
 def clusters(globular: bool = True, open: bool = True, other: bool = False,
-             extra_ids: bool = False, notngc: bool = False) -> Optional[pd.core.frame.DataFrame]:
+             extra_ids: bool = False, notngc: bool = False) -> pd.core.frame.DataFrame | None:
     """Returns data for star clusters.
 
     Args:

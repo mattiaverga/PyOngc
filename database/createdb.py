@@ -11,11 +11,12 @@ The first line of the csv file, which contains the headers, must be removed.
     Usage: createdb.py
 """
 
-import os
 import csv
-import numpy as np
+import os
 import re
 import sqlite3
+
+import numpy as np
 
 outputFile = os.path.join(os.path.dirname(__file__), os.pardir, 'src', 'pyongc', 'ongc.db')
 
@@ -116,7 +117,7 @@ try:
                    'identifier TEXT NOT NULL UNIQUE)')
 
     for filename in ('NGC.csv', 'addendum.csv'):
-        notngc = True if filename != 'NGC.csv' else False
+        notngc = filename != 'NGC.csv'
         with open(filename, 'r') as csvFile:
             reader = csv.DictReader(csvFile, delimiter=';')
             # List of columns that are not text and should be transformed in NULL if empty
@@ -206,9 +207,9 @@ try:
     cursor.execute('CREATE UNIQUE INDEX "idx_identifiers" ON "objIdentifiers" ("identifier");')
     db.commit()
 
-except Exception as e:
+except Exception:
     db.rollback()
-    raise e
+    raise
 
 finally:
     db.close()

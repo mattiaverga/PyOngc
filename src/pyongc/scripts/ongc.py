@@ -7,11 +7,13 @@
     Usage: ongc [OPTIONS] COMMAND [ARGS]...
 """
 
-from os import environ
-import click
 import re
+from os import environ
 
-from pyongc import __version__ as version, ongc
+import click
+
+from pyongc import __version__ as version
+from pyongc import ongc
 
 # Make sure Less pager will properly display utf-8 characters
 environ["LESSCHARSET"] = 'utf-8'
@@ -20,7 +22,6 @@ environ["LESSCHARSET"] = 'utf-8'
 @click.group()
 def cli():
     """A Command Line Interface to query OpenNGC database."""
-    pass
 
 
 @cli.command()
@@ -69,12 +70,14 @@ def neighbors(name, radius, catalog):
         if len(object_list) == 0:
             click.secho('\nNo objects found within search radius!', bold=True)
             return
-        if len(object_list) > 20:
-            if click.confirm(click.style('WARNING: ', fg='yellow', bold=True)
-                             + 'the result list is long. Do you want to see it via a pager?'):
-                click.echo_via_pager('\n'.join(f'{dso[1]:.2f}° --> {dso[0]}'
-                                               for dso in object_list))
-                return
+        if len(object_list) > 20 and click.confirm(
+            click.style('WARNING: ', fg='yellow', bold=True)
+            + 'the result list is long. Do you want to see it via a pager?'
+        ):
+            click.echo_via_pager(
+                '\n'.join(f'{dso[1]:.2f}° --> {dso[0]}' for dso in object_list)
+            )
+            return
 
         click.secho(f'\n{start_obj.name} neighbors from nearest to farthest:', bold=True)
         for dso in object_list:
@@ -183,11 +186,12 @@ def search(out_file, include_fields, **kwargs):
                 out_file.write('\n'.join(dso._name for dso in object_list))
                 out_file.flush()
         else:
-            if len(object_list) > 20:
-                if click.confirm(click.style('WARNING: ', fg='yellow', bold=True)
-                                 + 'the result list is long. Do you want to see it via a pager?'):
-                    click.echo_via_pager('\n'.join(str(dso) for dso in object_list))
-                    return
+            if len(object_list) > 20 and click.confirm(
+                click.style('WARNING: ', fg='yellow', bold=True)
+                + 'the result list is long. Do you want to see it via a pager?'
+            ):
+                click.echo_via_pager('\n'.join(str(dso) for dso in object_list))
+                return
             for dso in object_list:
                 click.echo(str(dso))
     except Exception as e:
@@ -208,17 +212,19 @@ def nearby(ra, dec, radius, catalog):
     Coordinates must be expressed in the form 'HH:MM:SS(.SS) +/-DD:MM:SS(.S)'
     """
     try:
-        coords = '{} {}'.format(ra, dec)
+        coords = f'{ra} {dec}'
         object_list = ongc.nearby(coords, radius, catalog)
         if len(object_list) == 0:
             click.secho('\nNo objects found within search radius!', bold=True)
             return
-        if len(object_list) > 20:
-            if click.confirm(click.style('WARNING: ', fg='yellow', bold=True)
-                             + 'the result list is long. Do you want to see it via a pager?'):
-                click.echo_via_pager('\n'.join(f'{dso[1]:.2f}° --> {dso[0]}'
-                                               for dso in object_list))
-                return
+        if len(object_list) > 20 and click.confirm(
+            click.style('WARNING: ', fg='yellow', bold=True)
+            + 'the result list is long. Do you want to see it via a pager?'
+        ):
+            click.echo_via_pager(
+                '\n'.join(f'{dso[1]:.2f}° --> {dso[0]}' for dso in object_list)
+            )
+            return
 
         click.echo(click.style('\nObjects in proximity of ', bold=True)
                    + click.style(coords, fg='cyan')

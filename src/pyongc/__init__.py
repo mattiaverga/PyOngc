@@ -7,7 +7,6 @@
 from importlib.metadata import version
 from importlib.resources import files
 
-
 __version__ = version('PyOngc')
 DBDATE = 20260501  # Version of database data
 
