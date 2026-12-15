@@ -3,8 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 """Exceptions for PyONGC."""
-
-from typing import Optional
+from __future__ import annotations
 
 
 class InvalidCoordinates(Exception):
@@ -15,7 +14,7 @@ class InvalidCoordinates(Exception):
     to some function; or you input coordinates as text in a wrong format: to be recognized
     the input text must be in the format `HH:MM:SS.ss +/-DD:MM:SS.s`.
     """
-    def __init__(self, text: Optional[str] = None):
+    def __init__(self, text: str | None = None):
         if text is not None:
             super().__init__(text)
         else:  # pragma: no cover
@@ -31,7 +30,7 @@ class ObjectNotFound(Exception):
 
     For example, `pyongc.Dso('NGC7000A')` is valid, but it doesn't exist.
     """
-    def __init__(self, name: Optional[str] = None):
+    def __init__(self, name: str | None = None):
         if name is not None:
             super().__init__(f'Object named {name} not found in the database.')
         else:  # pragma: no cover
@@ -45,7 +44,7 @@ class UnknownIdentifier(Exception):
     You're asking for an identifier using the wrong format, or using an identifier
     which refers to a catalog not supported by PyOngc.
     """
-    def __init__(self, text: Optional[str] = None):
+    def __init__(self, text: str | None = None):
         if text is not None:
             super().__init__(f'The name "{text}" is not recognized.')
         else:  # pragma: no cover

@@ -2,13 +2,13 @@
 #
 # SPDX-License-Identifier: MIT
 
+import os.path
 from unittest import mock
 
 from click.testing import CliRunner
-import os.path
 
-from pyongc.scripts import ongc
 from pyongc import __version__ as version
+from pyongc.scripts import ongc
 
 
 def test_view():

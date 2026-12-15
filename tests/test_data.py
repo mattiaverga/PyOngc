@@ -3,13 +3,14 @@
 # SPDX-License-Identifier: MIT
 
 from unittest import mock
+
 import pandas as pd
 import pytest
 
 from pyongc import data
 
 
-class TestDataFrames():
+class TestDataFrames:
     """Test DataFrames are returned as expected."""
 
     @mock.patch('pyongc.data.DBPATH', 'badpath')
